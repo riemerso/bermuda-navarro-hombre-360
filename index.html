@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<base href="./">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BERMUDA NAVARRO</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#fff}
+.app{display:grid;grid-template-columns:130px 1fr 90px;height:100vh;background:#fff}
+.sidebar{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px;background:#fff}
+.thumb{width:112px;height:102px;border-radius:16px;border:1px solid #eee;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:900;cursor:pointer}
+.thumb.active{outline:3px solid #111}
+.thumb img{width:88px;height:68px;object-fit:contain}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+.viewer{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.product{width:min(118vh,1650px);height:min(118vh,1650px);max-width:99%;max-height:99%;object-fit:contain}
+.header{position:absolute;top:10px;left:0;right:0;text-align:center}
+.header h1{margin:0;font-size:52px}
+.brand-logo{margin-top:12px;display:flex;justify-content:center;align-items:center}
+.brand-logo img{width:min(280px,60vw);height:auto;display:block}
+.colors{position:absolute;top:26px;right:26px;display:flex;gap:12px;background:#fff;padding:8px;border-radius:999px;border:1px solid #eee}
+.c{width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+#b{background:#b7a27b}
+#m{background:#1e3557}
+#v{background:#6f7550}
+.controls{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;background:#fff}
+.btn{width:56px;height:56px;border-radius:50%;border:1px solid #eee;background:#fff;font-size:24px;cursor:pointer}
+
+.main-title{
+  position:absolute;
+  top:18px;
+  left:0;
+  right:0;
+  z-index:999;
+  text-align:center;
+  pointer-events:none;
+}
+
+.main-title h1{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  font-size:58px;
+  font-weight:900;
+  letter-spacing:.08em;
+  color:#111;
+  text-transform:uppercase;
+}
+
+</style>
+</head>
+<body>
+<div class='app'>
+<aside class='sidebar' id='thumbs'></aside>
+
+<main class='stage'>
+
+<div class="main-title">
+  <h1>BERMUDA NAVARRO</h1>
+</div>
+
+
+
+<div class='colors'>
+<div class='c' id='b'></div>
+<div class='c' id='m'></div>
+<div class='c' id='v'></div>
+</div>
+
+<div class='viewer'>
+<img class='product' id='hero'>
+</div>
+</main>
+
+<aside class='controls'>
+<button class='btn' id='zoomIn' title='Acercar'>＋</button>
+<button class='btn' id='zoomOut' title='Alejar'>－</button>
+<button class='btn' id='play' title='Reproducir'>▶</button>
+<button class='btn' id='reset' title='Reset'>↻</button>
+</aside>
+</div>
+
+<script>
+const variants={"Beige": ["./assets/asset_01.jpg", "./assets/asset_02.jpg", "./assets/asset_03.jpg", "./assets/asset_04.jpg", "./assets/asset_05.jpg"], "Marino": ["./assets/asset_06.jpg", "./assets/asset_07.jpg", "./assets/asset_08.jpg", "./assets/asset_09.jpg", "./assets/asset_10.jpg"], "Verde Seco": ["./assets/asset_11.jpg", "./assets/asset_12.jpg", "./assets/asset_13.jpg", "./assets/asset_14.jpg", "./assets/asset_15.jpg"]};
+const labels=["FRENTE", "FRENTE LATERAL", "LATERAL", "ESPALDA LATERAL", "ESPALDA"];
+let color='Beige';
+let idx=0;
+let playing=false;
+let timer=null;
+let zoomLevel=1;
+
+const hero=document.getElementById('hero');
+const thumbs=document.getElementById('thumbs');
+const play=document.getElementById('play');
+const zoomIn=document.getElementById('zoomIn');
+const zoomOut=document.getElementById('zoomOut');
+const reset=document.getElementById('reset');
+
+function applyZoom(){
+  hero.style.transform = 'scale(' + zoomLevel + ')';
+}
+
+function render(){
+  thumbs.innerHTML='';
+  variants[color].forEach((src,i)=>{
+    const d=document.createElement('div');
+    d.className='thumb'+(i===idx?' active':'');
+    d.innerHTML=`<img src="${src}"><div>${labels[i]}</div>`;
+    d.onclick=()=>{idx=i;show();render();};
+    thumbs.appendChild(d);
+  });
+  show();
+}
+
+function show(){
+  hero.src=variants[color][idx];
+  applyZoom();
+}
+
+function next(step=1){
+  idx=(idx+step+5)%5;
+  show();
+  render();
+}
+
+function stopVideo(){
+  playing=false;
+  clearInterval(timer);
+  play.textContent='▶';
+}
+
+play.onclick=()=>{
+  playing=!playing;
+  clearInterval(timer);
+  play.textContent=playing?'❚❚':'▶';
+  if(playing){
+    timer=setInterval(()=>next(1),700);
+  }
+};
+
+zoomIn.onclick=()=>{
+  zoomLevel=Math.min(zoomLevel+0.2,3);
+  applyZoom();
+};
+
+zoomOut.onclick=()=>{
+  zoomLevel=Math.max(zoomLevel-0.2,1);
+  applyZoom();
+};
+
+reset.onclick=()=>{
+  stopVideo();
+  zoomLevel=1;
+  idx=0;
+  show();
+  render();
+};
+
+document.getElementById('b').onclick=()=>{color='Beige';stopVideo();render();};
+document.getElementById('m').onclick=()=>{color='Marino';stopVideo();render();};
+document.getElementById('v').onclick=()=>{color='Verde Seco';stopVideo();render();};
+
+let drag=false,startX=0;
+
+hero.addEventListener('pointerdown',e=>{
+  drag=true;
+  startX=e.clientX;
+  hero.setPointerCapture?.(e.pointerId);
+});
+
+window.addEventListener('pointerup',()=>drag=false);
+
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-startX;
+  if(Math.abs(dx)>22){
+    next(dx<0?1:-1);
+    startX=e.clientX;
+  }
+});
+
+hero.addEventListener('wheel',e=>{
+  e.preventDefault();
+  stopVideo();
+  zoomLevel = e.deltaY < 0 ? Math.min(zoomLevel+0.15,3) : Math.max(zoomLevel-0.15,1);
+  applyZoom();
+},{passive:false});
+
+render();
+</script>
+
+
+<div class="brand-corner-logo">
+  <img src="./assets/asset_16.png" alt="Riemerso">
+</div>
+
+<style>
+.brand-corner-logo{
+  position:fixed;
+  right:28px;
+  bottom:22px;
+  z-index:9999;
+  pointer-events:none;
+}
+.brand-corner-logo img{
+  width:min(180px,18vw);
+  height:auto;
+  display:block;
+  opacity:0.95;
+}
+
+.main-title{
+  position:absolute;
+  top:18px;
+  left:0;
+  right:0;
+  z-index:999;
+  text-align:center;
+  pointer-events:none;
+}
+
+.main-title h1{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  font-size:58px;
+  font-weight:900;
+  letter-spacing:.08em;
+  color:#111;
+  text-transform:uppercase;
+}
+
+</style>
+
+
+<script>
+window.addEventListener('error', function(e){
+  if(e.target && e.target.tagName === 'IMG'){
+    console.log('Imagen no encontrada:', e.target.src);
+  }
+}, true);
+</script>
+</body>
+</html>
